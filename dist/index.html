@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>罪案播客盲盒 · 随机听一期</title>
+<meta name="description" content="随机抽一档中文罪案播客和它的一期节目">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#51C4D3">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="罪案盲盒">
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #0B1416;
+    --surface-2: #142124;
+    --text: #F2F6F7;
+    --muted: #8FA3A7;
+    --line: rgba(81, 196, 211, 0.16);
+    --accent: #51C4D3;
+    --accent-soft: rgba(81, 196, 211, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: calc(28px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));
+  }
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; min-height: calc(100dvh - 68px); }
+
+  header { margin-bottom: 22px; }
+  .kicker { font-size: 10px; letter-spacing: .1em; color: #FFFFFF; margin-bottom: 8px; white-space: nowrap; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; font-weight: 700; letter-spacing: .01em; color: var(--accent); }
+  .sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; }
+
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 320px; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 40px 8px;
+  }
+  .empty .big { display: block; margin-bottom: 16px; line-height: 0; }
+  .empty .big svg { filter: drop-shadow(0 10px 26px rgba(81, 196, 211, .22)); }
+
+  .card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 20px 18px;
+    animation: pop .32s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  .show {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 5px 11px;
+    margin-bottom: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ep-title {
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+    margin: 0 0 14px;
+    word-break: break-word;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .meta span { background: var(--surface-2); border-radius: 6px; padding: 4px 8px; }
+
+  .actions { display: flex; gap: 10px; }
+  a.listen, button {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform .12s ease, opacity .12s ease;
+    flex: 1;
+  }
+  a.listen { background: var(--accent); color: #04171A; }
+  a.listen:active { transform: scale(.97); }
+
+  .draw {
+    margin-top: 18px;
+    width: 100%;
+    background: var(--accent);
+    color: #04171A;
+    font-size: 17px;
+    font-weight: 700;
+    border: 0;
+    border-radius: 14px;
+    padding: 16px;
+    letter-spacing: .04em;
+  }
+  .draw:active { transform: scale(.985); }
+  .draw:disabled { opacity: .5; }
+
+  footer { margin-top: 22px; font-size: 11px; line-height: 1.7; color: var(--muted); }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="kicker">TRUE CRIME PODCASTS BLIND BOX</div>
+    <h1>罪案播客盲盒</h1>
+    <p class="sub" id="sub">随机抽一档罪案播客，再抽它的一期节目。<br>不知道听什么的时候，交给运气。</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="empty">
+      <span class="big">
+        <svg viewBox="0 0 120 120" width="104" height="104" role="img" aria-label="打开的盲盒">
+          <polygon points="16,40 60,20 104,40 104,96 60,116 16,96" fill="#3FAEC0"/>
+          <polygon points="16,40 60,20 49,9 5,29" fill="#4FB8C8" stroke="#4FB8C8" stroke-width="2" stroke-linejoin="round" transform="translate(0.7,0.7)"/>
+          <polygon points="60,20 104,40 115,29 71,9" fill="#4FB8C8" stroke="#4FB8C8" stroke-width="2" stroke-linejoin="round" transform="translate(-0.7,0.7)"/>
+          <polygon points="16,40 60,60 60,116 16,96" fill="#3FAEC0" stroke="#3FAEC0" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="60,60 104,40 104,96 60,116" fill="#2C93A3" stroke="#2C93A3" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="16,40 60,20 104,40 60,60" fill="#51C4D3" stroke="#51C4D3" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="23,40 60,24.3 97,40 60,55.7" fill="#F2FBFC"/>
+          <polygon points="104,40 60,60 71,71 115,51" fill="#6FD0DE" stroke="#6FD0DE" stroke-width="2" stroke-linejoin="round" transform="translate(-0.7,-0.7)"/>
+          <polygon points="60,60 16,40 5,51 49,71" fill="#6FD0DE" stroke="#6FD0DE" stroke-width="2" stroke-linejoin="round" transform="translate(0.7,-0.7)"/>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <button class="draw" id="drawBtn">抽一期</button>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="pool.js"></script>
+<script>
+(function () {
+  var pool = window.POOL;
+  var shows = (pool && pool.shows) || [];
+  var allEps = [];
+  shows.forEach(function (s) {
+    (s.episodes || []).forEach(function (e) { allEps.push({ show: s, ep: e }); });
+  });
+
+  var stage = document.getElementById('stage');
+  var btn = document.getElementById('drawBtn');
+  var sub = document.getElementById('sub');
+  var foot = document.getElementById('foot');
+  var usedShows = {};
+  var usedEps = {};
+  var roundNo = 1;
+  var drawInRound = 0;
+  var lowInRound = 0;
+  var isMobile = /Mobi|Android|iPhone|iPad|iPod|MicroMessenger|XHS/i.test(navigator.userAgent);
+  var openTarget = isMobile ? '_self' : '_blank';
+
+  if (!allEps.length) {
+    btn.disabled = true;
+    sub.textContent = '没有可用数据，请先运行采集脚本。';
+    return;
+  }
+
+  sub.innerHTML = '随机抽一档罪案播客，再抽它的一期节目。<br>不知道听什么的时候，交给运气。';
+  foot.innerHTML = '共 ' + shows.length + ' 档节目 · ' + allEps.length + ' 期节目' +
+    '<br>数据来自小宇宙公开页面，仅供个人发现节目使用；版权归各节目所有。<br>如节目方希望被移除，请联系我。';
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function fmtDur(sec) {
+    if (!sec || sec <= 0) return '时长未知';
+    var m = Math.round(sec / 60);
+    if (m < 60) return m + ' 分钟';
+    return Math.floor(m / 60) + ' 小时 ' + (m % 60) + ' 分';
+  }
+  function fmtDate(s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function render(item) {
+    var s = item.show, e = item.ep;
+    var card = document.createElement('div');
+    card.className = 'card';
+    var meta = [];
+    if (e.duration) meta.push(fmtDur(e.duration));
+    var dt = fmtDate(e.pubDate);
+    if (dt) meta.push(dt);
+
+    card.innerHTML =
+      '<div class="show">🎙 ' + esc(s.title) + '</div>' +
+      '<h2 class="ep-title">' + esc(e.title || '（无标题）') + '</h2>' +
+      '<div class="meta">' + meta.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' +
+      '<div class="actions">' +
+        '<a class="listen" href="' + e.url + '" target="' + openTarget + '" rel="noopener">去小宇宙听</a>' +
+      '</div>';
+
+    stage.innerHTML = '';
+    stage.appendChild(card);
+  }
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function isLow(show) { return show.epCount > 0 && show.epCount < 40; }
+
+  function forcedShow() {
+    for (var i = 0; i < shows.length; i++) {
+      if (shows[i].title === '萤火灯夜谈') return shows[i];
+    }
+    return null;
+  }
+
+  function hasUnusedEp(show) {
+    var eps = show.episodes || [];
+    for (var i = 0; i < eps.length; i++) {
+      if (!usedEps[show.pid + ':' + eps[i].eid]) return true;
+    }
+    return false;
+  }
+
+  function candidates(pred) {
+    var list = [];
+    for (var i = 0; i < shows.length; i++) {
+      var s = shows[i];
+      if (!(s.episodes || []).length) continue;
+      if (usedShows[s.pid]) continue;
+      if (!hasUnusedEp(s)) continue;
+      if (pred && !pred(s)) continue;
+      list.push(s);
+    }
+    return list;
+  }
+
+  function resetUsedShows(pred) {
+    for (var i = 0; i < shows.length; i++) {
+      if (pred && !pred(shows[i])) continue;
+      delete usedShows[shows[i].pid];
+    }
+  }
+
+  function draw() {
+    // 5 次为一轮：某轮前 4 次都没抽到小节目时，第 5 次必抽小节目；
+    // 其中奇数轮固定抽「萤火灯夜谈」，偶数轮只抽其它小节目。
+    var isFifth = drawInRound === 4;
+    var needForce = isFifth && lowInRound === 0;
+    var show = null;
+
+    if (needForce && roundNo % 2 === 1) {
+      show = forcedShow();
+    }
+    if (!show && needForce) {
+      show = pick(candidates(function (s) { return isLow(s) && s.title !== '萤火灯夜谈'; }))
+        || pick(candidates(isLow)) || null;
+    }
+    if (!show) show = pick(candidates(null)) || null;
+    if (!show) {
+      resetUsedShows(null);
+      show = pick(candidates(null)) || null;
+    }
+    if (!show) {
+      usedEps = {};
+      show = pick(candidates(null)) || null;
+    }
+    if (!show) return;
+
+    var avail = (show.episodes || []).filter(function (e) {
+      return !usedEps[show.pid + ':' + e.eid];
+    });
+    if (!avail.length) avail = show.episodes || [];
+    var ep = pick(avail);
+
+    usedShows[show.pid] = true;
+    usedEps[show.pid + ':' + ep.eid] = true;
+
+    if (isLow(show)) lowInRound += 1;
+    drawInRound += 1;
+    if (drawInRound >= 5) { drawInRound = 0; lowInRound = 0; roundNo += 1; }
+
+    render({ show: show, ep: ep });
+    btn.textContent = '再抽一次';
+  }
+
+  btn.addEventListener('click', draw);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
